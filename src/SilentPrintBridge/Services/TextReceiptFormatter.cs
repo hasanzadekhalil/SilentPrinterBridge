@@ -11,7 +11,7 @@ public class TextReceiptFormatter
         _logger = logger;
     }
 
-    public byte[] FormatTextToEscPos(string text, int charsPerLine, bool appendCut, int feedLines, string encoding = "CP437")
+    public virtual byte[] FormatTextToEscPos(string text, int charsPerLine, bool appendCut, int feedLines, string encoding = "CP437")
     {
         if (string.IsNullOrEmpty(text))
         {
@@ -81,7 +81,7 @@ public class TextReceiptFormatter
         return result;
     }
 
-    public string SanitizeText(string text)
+    public virtual string SanitizeText(string text)
     {
         if (string.IsNullOrEmpty(text))
             return text;

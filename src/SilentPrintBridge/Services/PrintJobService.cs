@@ -10,6 +10,7 @@ public class PrintJobService
     private readonly PrinterDiscoveryService _printerDiscovery;
     private readonly TextReceiptFormatter _textFormatter;
     private readonly PdfPrintService _pdfService;
+    private readonly IGdiPrintFallback _gdiFallback;
 
     public PrintJobService(
         ILogger<PrintJobService> logger,
@@ -17,7 +18,8 @@ public class PrintJobService
         Win32RawPrinter rawPrinter,
         PrinterDiscoveryService printerDiscovery,
         TextReceiptFormatter textFormatter,
-        PdfPrintService pdfService)
+        PdfPrintService pdfService,
+        IGdiPrintFallback? gdiFallback = null)
     {
         _logger = logger;
         _config = config;
@@ -25,6 +27,7 @@ public class PrintJobService
         _printerDiscovery = printerDiscovery;
         _textFormatter = textFormatter;
         _pdfService = pdfService;
+        _gdiFallback = gdiFallback ?? new GdiPrintFallback();
     }
 
     public PrintResponse ProcessPrintRequest(PrintRequest request)
@@ -244,9 +247,9 @@ public class PrintJobService
         {
             string copyJobName = request.Copies > 1 ? $"{request.JobName} (Copy {copy})" : request.JobName;
 
-            if (PdfPrinterHelper.IsPdfPrinter(printerName))
+            if (_gdiFallback.IsPdfPrinter(printerName))
             {
-                bool pdfSuccess = PdfPrinterHelper.PrintTextToPrinter(printerName, text, copyJobName);
+                bool pdfSuccess = _gdiFallback.PrintTextToPrinter(printerName, text, copyJobName);
                 if (!pdfSuccess)
                 {
                     return CreateErrorResponse(requestId, "PRINT_FAILED",
@@ -271,7 +274,7 @@ public class PrintJobService
 
                 if (!result.Success)
                 {
-                    bool fallbackSuccess = PdfPrinterHelper.PrintTextToPrinter(printerName, text, copyJobName);
+                    bool fallbackSuccess = _gdiFallback.PrintTextToPrinter(printerName, text, copyJobName);
                     if (!fallbackSuccess)
                     {
                         return CreateErrorResponse(requestId, "PRINT_FAILED",

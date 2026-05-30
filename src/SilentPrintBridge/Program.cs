@@ -58,6 +58,7 @@ builder.Services.AddSingleton<Win32RawPrinter>();
 builder.Services.AddSingleton<PrinterDiscoveryService>();
 builder.Services.AddSingleton<TextReceiptFormatter>();
 builder.Services.AddSingleton<PdfPrintService>();
+builder.Services.AddSingleton<IGdiPrintFallback, GdiPrintFallback>();
 builder.Services.AddSingleton<PrintJobService>();
 
 // Configure CORS
