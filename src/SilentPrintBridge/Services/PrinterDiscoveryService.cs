@@ -43,7 +43,7 @@ public class PrinterDiscoveryService
         }
     }
 
-    public bool PrinterExists(string printerName)
+    public virtual bool PrinterExists(string printerName)
     {
         if (string.IsNullOrWhiteSpace(printerName))
             return false;

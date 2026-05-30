@@ -51,7 +51,7 @@ public class Win32RawPrinter
         public string Message { get; set; } = "";
     }
 
-    public PrintResult SendBytesToPrinter(string printerName, byte[] data, string jobName)
+    public virtual PrintResult SendBytesToPrinter(string printerName, byte[] data, string jobName)
     {
         if (string.IsNullOrWhiteSpace(printerName))
         {
